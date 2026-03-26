@@ -13,6 +13,8 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Shield,
+  Lock,
   Bell,
   Search as SearchIcon,
   Activity
@@ -23,14 +25,15 @@ import { toast } from "sonner";
 import { signOut } from "firebase/auth";
 
 const navigation = [
-  { name: "Live Operations", href: "/", icon: LayoutDashboard, roles: ["admin", "sales", "warehouse"] },
-  { name: "Sales Pipeline", href: "/sales", icon: TrendingUp, roles: ["admin", "sales", "warehouse"] },
-  { name: "Inventory Hub", href: "/inventory", icon: Package, roles: ["admin", "sales", "warehouse"] },
-  { name: "Financial Ledger", href: "/invoices", icon: FileText, roles: ["admin", "sales", "warehouse"] },
-  { name: "Advanced Reports", href: "/reports", icon: Activity, roles: ["admin", "sales", "warehouse"] },
-  { name: "User Access", href: "/users", icon: ShieldCheck, roles: ["admin", "sales", "warehouse"] },
-  { name: "Client Database", href: "/customers", icon: Users, roles: ["admin", "sales", "warehouse"] },
-  { name: "System Config", href: "/settings", icon: Settings, roles: ["admin", "sales", "warehouse"] },
+  { name: "Live Operations", href: "/", icon: LayoutDashboard, roles: ["admin", "sales", "warehouse"], section: "standard" },
+  { name: "Sales Pipeline", href: "/sales", icon: TrendingUp, roles: ["admin", "sales", "warehouse"], section: "standard" },
+  { name: "Inventory Hub", href: "/inventory", icon: Package, roles: ["admin", "sales", "warehouse"], section: "standard" },
+  { name: "Financial Ledger", href: "/invoices", icon: FileText, roles: ["admin", "sales", "warehouse"], section: "standard" },
+  { name: "Advanced Reports", href: "/reports", icon: Activity, roles: ["admin", "sales", "warehouse"], section: "standard" },
+  { name: "Client Database", href: "/customers", icon: Users, roles: ["admin", "sales", "warehouse"], section: "standard" },
+  { name: "Admin Control", href: "/admin", icon: Shield, roles: ["admin"], section: "admin" },
+  { name: "User Access", href: "/users", icon: ShieldCheck, roles: ["admin"], section: "admin" },
+  { name: "System Config", href: "/settings", icon: Settings, roles: ["admin"], section: "admin" },
 ];
 
 export default function CRMLayout({ children }: { children?: React.ReactNode }) {
@@ -113,32 +116,64 @@ export default function CRMLayout({ children }: { children?: React.ReactNode }) 
         </div>
 
         {/* Navigation Section */}
-        <nav className="flex-1 px-4 py-8 space-y-1.5 overflow-y-auto scrollbar-hide">
-          <div className="px-4 mb-4 text-[11px] font-black uppercase tracking-[0.2em] text-slate-600">
-            Navigation Console
+        <nav className="flex-1 px-4 py-8 space-y-8 overflow-y-auto scrollbar-hide">
+          {/* Main Modules */}
+          <div className="space-y-1.5">
+            <div className="px-4 mb-4 text-[11px] font-black uppercase tracking-[0.2em] text-slate-600">
+              Operational Modules
+            </div>
+            {navigation.filter(item => item.section === "standard" && item.roles.includes(userRole)).map((item) => {
+              const active = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[13px] font-bold tracking-tight transition-all duration-300 group ${active
+                    ? "bg-accent/15 text-accent shadow-sm"
+                    : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100"
+                    }`}
+                >
+                  <div className={`transition-transform duration-300 group-hover:scale-110 ${active ? "animate-pulse" : ""}`}>
+                    <item.icon className="h-5 w-5" />
+                  </div>
+                  {item.name}
+                  {active && (
+                    <div className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shadow-sm shadow-accent/50" />
+                  )}
+                </Link>
+              );
+            })}
           </div>
-          {filteredNav.map((item) => {
-            const active = location.pathname === item.href;
-            return (
-              <Link
-                key={item.name}
-                to={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[13px] font-bold tracking-tight transition-all duration-300 group ${active
-                  ? "bg-accent/15 text-accent shadow-sm"
-                  : "text-slate-400 hover:bg-slate-800/50 hover:text-slate-100"
-                  }`}
-              >
-                <div className={`transition-transform duration-300 group-hover:scale-110 ${active ? "animate-pulse" : ""}`}>
-                  <item.icon className="h-5 w-5" />
-                </div>
-                {item.name}
-                {active && (
-                  <div className="ml-auto h-1.5 w-1.5 rounded-full bg-accent shadow-sm shadow-accent/50" />
-                )}
-              </Link>
-            );
-          })}
+
+          {/* Admin Suite - Separated UI Section */}
+          {(userRole === 'admin') && (
+            <div className="space-y-1.5 pt-4">
+              <div className="px-4 mb-4 text-[11px] font-black uppercase tracking-[0.2em] text-rose-500 flex items-center gap-2">
+                <Lock className="h-3 w-3" />
+                Governance & Control
+              </div>
+              {navigation.filter(item => item.section === "admin").map((item) => {
+                const active = location.pathname === item.href;
+                return (
+                  <Link
+                    key={item.name}
+                    to={item.href}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[13px] font-bold tracking-tight transition-all duration-300 group ${active
+                      ? "bg-rose-500/15 text-rose-500 shadow-sm"
+                      : "text-slate-500 hover:bg-rose-500/5 hover:text-rose-400"
+                      }`}
+                  >
+                    <div className={`transition-transform duration-300 group-hover:scale-110`}>
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </nav>
 
         {/* User Workspace Section */}

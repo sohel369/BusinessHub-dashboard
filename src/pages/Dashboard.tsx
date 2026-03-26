@@ -71,14 +71,32 @@ export default function Dashboard() {
 
   const { metrics, revenueData, pipelineData, recentDeals, lowStockItems } = data;
 
+  const userRole = localStorage.getItem("user_role") || "sales";
+  const userName = localStorage.getItem("user_name") || "User";
+
   return (
     <div className="space-y-8 animate-in fade-in zoom-in-95 duration-700">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">Live Operations</h1>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 mb-2">
+            {userRole === 'admin' ? (
+              <Badge variant="outline" className="bg-slate-900 text-white border-slate-700 px-3 py-1 text-[10px] font-black tracking-widest uppercase animate-pulse">
+                SYSTEM ARCHITECT: FULL ACCESS
+              </Badge>
+            ) : (
+                <Badge variant="outline" className="bg-blue-50 text-blue-600 border-blue-100 px-3 py-1 text-[10px] font-black tracking-widest uppercase">
+                    Standard View: {userRole.toUpperCase()}
+                </Badge>
+            )}
+          </div>
+          <h1 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+            Live Operations
+            <span className="text-slate-300 font-normal">/</span>
+            <span className="text-accent italic">{userName}</span>
+          </h1>
           <p className="text-slate-500 font-medium text-lg mt-1 flex items-center gap-2">
             <Zap className="h-4 w-4 text-accent fill-accent" />
-            Real-time business intelligence stream
+            {userRole === 'admin' ? "Managing enterprise-wide synchronized protocols" : "Real-time business intelligence stream"}
           </p>
         </div>
         <div className={`flex items-center gap-3 px-5 py-2 rounded-2xl border transition-all duration-500 ${

@@ -15,6 +15,7 @@ import Reports from "@/pages/Reports";
 import Users from "@/pages/Users";
 import Customers from "@/pages/Customers";
 import CRMSettings from "@/pages/CRMSettings";
+import AdminControl from "@/pages/AdminControl";
 import Login from "@/pages/Login";
 import SignUp from "@/pages/SignUp";
 import NotFound from "./pages/NotFound.tsx";
@@ -58,6 +59,7 @@ const App = () => {
               <Route path="/inventory" element={<Inventory />} />
               <Route path="/invoices" element={<Invoices />} />
               <Route path="/reports" element={<Reports />} />
+              <Route path="/admin" element={<AdminControl />} />
               <Route path="/users" element={<Users />} />
               <Route path="/customers" element={<Customers />} />
               <Route path="/settings" element={<CRMSettings />} />
