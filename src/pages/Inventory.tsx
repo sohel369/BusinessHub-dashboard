@@ -113,8 +113,12 @@ export default function Inventory() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" className="h-12 px-6 border-slate-200 hover:bg-slate-50 transition-all shadow-sm font-bold" onClick={simulateBarcodeScan}>
-            <Barcode className="h-4 w-4 mr-2" />
+          <Button 
+            variant="outline" 
+            className="h-12 px-6 border-slate-200 hover:bg-accent/5 hover:text-accent hover:border-accent/20 transition-all shadow-sm font-bold" 
+            onClick={simulateBarcodeScan}
+          >
+            <Barcode className="h-4 w-4 mr-2 group-hover:animate-pulse" />
             V-Scan Barcode
           </Button>
           {(userRole === 'admin' || userRole === 'warehouse') && (

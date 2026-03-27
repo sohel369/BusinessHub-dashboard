@@ -41,7 +41,7 @@ export default function Customers() {
           </p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" className="h-12 border-slate-200 hover:bg-slate-50 shadow-sm px-6 font-bold">
+          <Button variant="outline" className="h-12 border-slate-200 hover:bg-accent/5 hover:text-accent hover:border-accent/20 shadow-sm px-6 font-bold transition-all">
             <Globe className="h-4 w-4 mr-2" />
             Segment Analysis
           </Button>

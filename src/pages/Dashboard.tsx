@@ -211,9 +211,9 @@ export default function Dashboard() {
                 <h3 className="text-xl font-black text-slate-900 dark:text-white">Revenue Performance</h3>
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Growth vs Projections</p>
             </div>
-            <div className="flex gap-2">
-                <Badge variant="outline" className="rounded-lg font-bold">DAILY</Badge>
-                <Badge variant="secondary" className="bg-accent text-accent-foreground rounded-lg font-bold">MONTHLY</Badge>
+            <div className="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                <button className="px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm hover:text-accent">DAILY</button>
+                <button className="px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg shadow-accent/20">MONTHLY</button>
             </div>
           </div>
           <div className="h-80">
