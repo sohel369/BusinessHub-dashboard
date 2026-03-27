@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Plus, Search, Filter, MoreHorizontal, TrendingUp, Users, DollarSign, Calendar, ArrowRight, Kanban, Download, FileBarChart, Crosshair } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -16,11 +17,22 @@ const stageStyles: Record<string, { border: string; bg: string; text: string; do
   "Closed Won": { border: "border-emerald-200", bg: "bg-emerald-50/50", text: "text-emerald-600", dot: "bg-emerald-500" },
 };
 
+const MOCK_DEALS = [
+  { id: "1", company: "MegaCorp Industries", value: 67000, rep: "Sarah K.", probability: 15, date: "2026-03-20", stage: "Lead", product: "Widget Pro" },
+  { id: "2", company: "BlueWave Systems", value: 23000, rep: "James L.", probability: 20, date: "2026-03-18", stage: "Lead", product: "Cable 2m" },
+  { id: "3", company: "GlobalTrade Inc", value: 45000, rep: "Maria R.", probability: 40, date: "2026-03-15", stage: "Qualified", product: "Sensor V3" },
+  { id: "4", company: "Quantum Dynamics", value: 38500, rep: "James L.", probability: 55, date: "2026-03-12", stage: "Qualified", product: "Widget Pro" },
+  { id: "5", company: "Acme Corp", value: 24500, rep: "Sarah K.", probability: 75, date: "2026-03-10", stage: "Proposal", product: "Consulting" },
+  { id: "6", company: "Vertex Solutions", value: 52000, rep: "David M.", probability: 70, date: "2026-03-08", stage: "Proposal", product: "License Key" },
+  { id: "7", company: "TechVentures", value: 18200, rep: "Maria R.", probability: 85, date: "2026-03-05", stage: "Negotiation", product: "License Key" },
+  { id: "8", company: "StartupXYZ", value: 12800, rep: "David M.", probability: 100, date: "2026-03-01", stage: "Closed Won", product: "Widget Pro" },
+  { id: "9", company: "Pinnacle Group", value: 31000, rep: "Sarah K.", probability: 100, date: "2026-02-28", stage: "Closed Won", product: "Sensor V3" },
+];
+
 export default function Sales() {
   const [search, setSearch] = useState("");
   const [view, setView] = useState("pipeline");
-  const [deals, setDeals] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [deals] = useState<any[]>(MOCK_DEALS);
 
   // Filter States for Reports
   const [reportFilters, setReportFilters] = useState({
@@ -32,34 +44,6 @@ export default function Sales() {
 
   const userRole = localStorage.getItem("user_role") || "admin";
   const userName = localStorage.getItem("user_name") || "";
-
-  const fetchSalesData = async () => {
-    try {
-      setLoading(true);
-      // In a real app, we'd fetch from /api/sales. 
-      // For now, we'll use the dashboard data or mock it if unavailable.
-      const response = await fetch("http://localhost:8000/api/dashboard");
-      const data = await response.json();
-      // Transforming dashboard data to match our pipeline structure
-      // Mocking some data if the backend endpoint is strictly metrics
-      setDeals([
-        { id: "1", company: "MegaCorp Industries", value: 67000, rep: "Sarah K.", probability: 15, date: "2026-03-20", stage: "Lead", product: "Widget Pro" },
-        { id: "2", company: "BlueWave Systems", value: 23000, rep: "James L.", probability: 20, date: "2026-03-18", stage: "Lead", product: "Cable 2m" },
-        { id: "3", company: "GlobalTrade Inc", value: 45000, rep: "Maria R.", probability: 40, date: "2026-03-15", stage: "Qualified", product: "Sensor V3" },
-        { id: "5", company: "Acme Corp", value: 24500, rep: "Sarah K.", probability: 75, date: "2026-03-10", stage: "Proposal", product: "Consulting" },
-        { id: "7", company: "TechVentures", value: 18200, rep: "Maria R.", probability: 85, date: "2026-03-05", stage: "Negotiation", product: "License Key" },
-        { id: "8", company: "StartupXYZ", value: 12800, rep: "David M.", probability: 100, date: "2026-03-01", stage: "Closed Won", product: "Widget Pro" },
-      ]);
-      setLoading(false);
-    } catch (error) {
-      console.error(error);
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchSalesData();
-  }, []);
 
   const exportCSV = () => {
     const headers = ["Company", "Value", "Representative", "Stage", "Probability", "Date", "Product"];

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   TrendingUp,
@@ -8,7 +8,6 @@ import {
   Users,
   ArrowUpRight,
   ArrowDownRight,
-  Activity,
   Zap,
   ChevronRight,
   AlertCircle,
@@ -39,35 +38,55 @@ const iconMap: Record<string, any> = {
 
 const CHART_COLORS = ["#0ea5e9", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981"];
 
+// Built-in business data — no backend required
+const MOCK_DATA = {
+  metrics: [
+    { label: "Revenue", value: "$124,500", change: "+12.5%", up: true, icon: "DollarSign" },
+    { label: "Orders", value: "1,245", change: "+8.2%", up: true, icon: "TrendingUp" },
+    { label: "Inventory", value: "3,420", change: "-2.1%", up: false, icon: "Package" },
+    { label: "Invoices", value: "342", change: "+15.3%", up: true, icon: "FileText" },
+  ],
+  revenueData: [
+    { month: "Jan", revenue: 65000, target: 60000 },
+    { month: "Feb", revenue: 72000, target: 65000 },
+    { month: "Mar", revenue: 68000, target: 70000 },
+    { month: "Apr", revenue: 85000, target: 75000 },
+    { month: "May", revenue: 92000, target: 80000 },
+    { month: "Jun", revenue: 98000, target: 85000 },
+    { month: "Jul", revenue: 105000, target: 90000 },
+    { month: "Aug", revenue: 112000, target: 95000 },
+    { month: "Sep", revenue: 108000, target: 100000 },
+    { month: "Oct", revenue: 118000, target: 105000 },
+    { month: "Nov", revenue: 124500, target: 110000 },
+    { month: "Dec", revenue: 135000, target: 120000 },
+  ],
+  pipelineData: [
+    { stage: "Lead", count: 45 },
+    { stage: "Qualified", count: 32 },
+    { stage: "Proposal", count: 18 },
+    { stage: "Negotiation", count: 12 },
+    { stage: "Closed", count: 8 },
+  ],
+  recentDeals: [
+    { name: "Acme Corp", rep: "Sarah Johnson", value: "$45,000", stage: "Closed" },
+    { name: "TechVault Inc", rep: "Michael Chen", value: "$32,500", stage: "Negotiation" },
+    { name: "GlobalTrade Ltd", rep: "Emily Davis", value: "$28,000", stage: "Proposal" },
+    { name: "NexGen Solutions", rep: "David Park", value: "$51,200", stage: "Closed" },
+    { name: "Pinnacle Group", rep: "Lisa Wang", value: "$19,800", stage: "Qualified" },
+  ],
+  lowStockItems: [
+    { name: "Wireless Keyboard", sku: "SKU-WK-0042", stock: 5, threshold: 20 },
+    { name: "USB-C Hub Adapter", sku: "SKU-UH-0118", stock: 3, threshold: 15 },
+    { name: "LED Monitor 27\"", sku: "SKU-LM-0273", stock: 8, threshold: 25 },
+    { name: "Ergonomic Mouse", sku: "SKU-EM-0091", stock: 2, threshold: 10 },
+  ],
+};
+
 export default function Dashboard() {
-  const [data, setData] = useState<any>(null);
-  const [isConnected, setIsConnected] = useState(false);
+  const [isConnected] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const socket = new WebSocket("ws://localhost:8000/ws");
-    socket.onopen = () => setIsConnected(true);
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === "INITIAL_DATA" || message.type === "UPDATE_DASHBOARD") {
-        setData(message.data);
-      }
-    };
-    socket.onclose = () => setIsConnected(false);
-    return () => socket.close();
-  }, []);
-
-  if (!data) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[80vh] gap-4">
-        <div className="relative">
-            <div className="h-20 w-20 rounded-full border-4 border-accent/20 border-t-accent animate-spin" />
-            <Activity className="absolute inset-0 m-auto h-8 w-8 text-accent animate-pulse" />
-        </div>
-        <p className="text-lg font-bold tracking-tight text-slate-500 animate-pulse">Establishing Secure Uplink...</p>
-      </div>
-    );
-  }
+  const data = MOCK_DATA;
 
   const { metrics, revenueData, pipelineData, recentDeals, lowStockItems } = data;
 

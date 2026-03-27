@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, Plus, AlertTriangle, Package, Barcode, Trash2, ArrowUpDown, ChevronRight, Activity, DollarSign, Box, Edit3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,11 +7,23 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
+const MOCK_INVENTORY = [
+  { id: "1", name: "Widget Pro X1", sku: "WGT-PRO-001", category: "Widgets", stock: 142, threshold: 20, price: 29.99, status: "ok" },
+  { id: "2", name: "Sensor Module V3", sku: "SNS-V3-042", category: "Sensors", stock: 8, threshold: 25, price: 89.50, status: "low" },
+  { id: "3", name: "USB-C Hub Adapter", sku: "USB-HUB-118", category: "Accessories", stock: 3, threshold: 15, price: 45.00, status: "critical" },
+  { id: "4", name: "2m Premium Cable", sku: "CBL-2M-200", category: "Cables", stock: 230, threshold: 50, price: 12.99, status: "ok" },
+  { id: "5", name: "Wireless Keyboard K7", sku: "KBD-WL-007", category: "Peripherals", stock: 5, threshold: 20, price: 74.99, status: "critical" },
+  { id: "6", name: "LED Monitor 27\"", sku: "MON-27-273", category: "Displays", stock: 18, threshold: 10, price: 349.99, status: "ok" },
+  { id: "7", name: "Ergonomic Mouse M2", sku: "MOU-ERG-091", category: "Peripherals", stock: 2, threshold: 10, price: 59.99, status: "critical" },
+  { id: "8", name: "Enterprise License Key", sku: "LIC-ENT-500", category: "Software", stock: 95, threshold: 10, price: 199.00, status: "ok" },
+  { id: "9", name: "Thermal Paste TG-7", sku: "THP-TG7-033", category: "Components", stock: 12, threshold: 15, price: 8.50, status: "low" },
+  { id: "10", name: "Docking Station Pro", sku: "DCK-PRO-150", category: "Accessories", stock: 45, threshold: 10, price: 129.99, status: "ok" },
+];
+
 export default function Inventory() {
-  const [inventory, setInventory] = useState<any[]>([]);
+  const [inventory, setInventory] = useState<any[]>(MOCK_INVENTORY);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const [loading, setLoading] = useState(true);
   
   // Edit State
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -24,69 +36,42 @@ export default function Inventory() {
 
   const userRole = localStorage.getItem("user_role") || "admin";
 
-  const fetchInventory = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch("http://localhost:8000/api/inventory");
-      const data = await response.json();
-      setInventory(data);
-      setLoading(false);
-    } catch (error) {
-      console.error("Error fetching inventory:", error);
-      toast.error("Cloud Asset Sync Failed");
-    }
+  const getStatus = (stock: number, threshold: number) => {
+    if (stock <= threshold * 0.3) return "critical";
+    if (stock <= threshold) return "low";
+    return "ok";
   };
 
-  useEffect(() => {
-    fetchInventory();
-    const socket = new WebSocket("ws://localhost:8000/ws");
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      if (message.type === "UPDATE_DASHBOARD") {
-        fetchInventory();
+  const handleUpdateStock = (sku: string, updates: any) => {
+    setInventory(prev => prev.map(item => {
+      if (item.sku === sku) {
+        const updated = { ...item, ...updates };
+        updated.status = getStatus(updated.stock, updated.threshold);
+        return updated;
       }
-    };
-    return () => socket.close();
-  }, []);
-
-  const handleUpdateStock = async (sku: string, updates: any) => {
-    try {
-      const response = await fetch(`http://localhost:8000/api/inventory/${sku}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      });
-      if (response.ok) {
-        toast.info(`Inventory recalibrated: ${sku}`, {
-            icon: <Activity className="h-4 w-4 text-accent" />
-        });
-        fetchInventory();
-        setIsEditOpen(false);
-      }
-    } catch (error) {
-      toast.error("System Override Failed");
-    }
+      return item;
+    }));
+    toast.info(`Inventory recalibrated: ${sku}`, {
+      icon: <Activity className="h-4 w-4 text-accent" />
+    });
+    setIsEditOpen(false);
   };
 
-  const handleCreateItem = async (e: React.FormEvent) => {
+  const handleCreateItem = (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      const response = await fetch("http://localhost:8000/api/inventory", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newItem),
-      });
-      if (response.ok) {
-        toast.success("New SKU Ingested Into Core");
-        setIsCreateOpen(false);
-        fetchInventory();
-      } else {
-        const err = await response.json();
-        toast.error(err.detail || "Ingestion Error");
-      }
-    } catch (error) {
-       toast.error("Backend Connection Severed");
+    if (inventory.find(i => i.sku === newItem.sku)) {
+      toast.error("SKU already exists in the system");
+      return;
     }
+    const item = {
+      ...newItem,
+      id: String(Date.now()),
+      status: getStatus(newItem.stock, newItem.threshold),
+    };
+    setInventory(prev => [...prev, item]);
+    toast.success("New SKU Ingested Into Core");
+    setIsCreateOpen(false);
+    setNewItem({ name: "", sku: "", category: "Widgets", stock: 0, threshold: 10, price: 0 });
   };
 
   const simulateBarcodeScan = () => {
@@ -109,13 +94,6 @@ export default function Inventory() {
     low: { label: "LOW STOCK", bg: "bg-amber-100", text: "text-amber-700", dot: "bg-amber-500" },
     critical: { label: "CRITICAL", bg: "bg-rose-100", text: "text-rose-700", dot: "bg-rose-500" },
   };
-
-  if (loading && inventory.length === 0) return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="h-16 w-16 rounded-full border-b-2 border-accent animate-spin" />
-        <p className="text-sm font-bold tracking-widest uppercase text-slate-400">Synchronizing Global Inventory...</p>
-    </div>
-  );
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
